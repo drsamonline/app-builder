@@ -695,7 +695,7 @@ jobs:
         run: |
           set -uo pipefail
           # A BRAND-NEW REPO HAS NO PAGES SITE. `configure-pages` then dies with
-          #   ##[error]Get Pages site failed ... Error: Not found
+          #   ##[error]Get Pages site failed ... Error: Not Found
           # and the whole pipeline goes red on a repo that is perfectly fine - the
           # deploy was simply never switched on. The pipeline should be able to
           # finish on a repo it has just been given, so turn it on here.
