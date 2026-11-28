@@ -36,10 +36,10 @@ exe/
   requirements.txt   # pyinstaller
 apk/
   settings.gradle.kts
-  build.gradle.kts   # AGP 8.x + Kotlin plugin (apply false)
+  build.gradle.kts   # AGP 9.x, applied false (no Kotlin plugin: AGP 9 has built-in Kotlin)
   gradle.properties
   app/
-    build.gradle.kts            # compileSdk 34 / minSdk 24 / targetSdk 34, signed release
+    build.gradle.kts            # compileSdk 36 / minSdk 24 / targetSdk 34, signed release
     src/main/AndroidManifest.xml
     src/main/java/com/drsamonline/appbuilder/MainActivity.kt
     src/main/res/values/strings.xml        # app label (placeholder, replaced by the workflow)
@@ -141,7 +141,12 @@ assertions per app.
 The `apk/` project is deliberately minimal and dependency-free (platform
 framework only — **no AndroidX**):
 
-* `compileSdk 34`, `minSdk 24`, `targetSdk 34`, AGP 8.x.
+* `compileSdk 36`, `minSdk 24`, `targetSdk 34`, AGP 9.x with built-in Kotlin
+  (Kotlin is compiled by AGP itself, so there is no `kotlin-android` plugin),
+  built by Gradle 9.9.
+* `targetSdk` stays at 34 on purpose: raising it changes runtime behaviour on
+  modern devices (edge-to-edge, storage rules) for every wrapped app at once,
+  which is a separate decision from a toolchain bump.
 * `MainActivity` is a full-screen `WebView` with JavaScript and DOM storage
   enabled, loading `file:///android_asset/www/index.html`.
 * The hardware back button navigates the WebView history first.
