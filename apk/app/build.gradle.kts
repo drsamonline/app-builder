@@ -1,15 +1,17 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
 }
 
 android {
     namespace = "com.drsamonline.appbuilder"
-    compileSdk = 34
+    // AGP 9 is built for API 36 and requires Build Tools 36.0.0 (see build.yml).
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.drsamonline.appbuilder"
         minSdk = 24
+        // Deliberately below compileSdk: raising targetSdk changes runtime behaviour
+        // (edge-to-edge, storage) in every wrapped app at once. Separate decision.
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
@@ -39,9 +41,5 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 }

@@ -182,14 +182,18 @@ jobs:
           path: builder
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880   # was @v6
         with: { distribution: temurin, java-version: '17' }
+      # Gradle 9 needs AGP 9: Gradle 9 removed the APIs AGP 8.x uses (AGP 8.x is
+      # only supported on Gradle 8.x) and AGP 9.5 needs Gradle 9.6.0 or newer.
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c   # was @v6
-        with: { gradle-version: '8.9' }
+        with: { gradle-version: '9.9.2' }
       - run: |
           SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 \
             || echo "::notice::the Android licence prompt was not accepted - it may already be accepted"
-          "$SDKMANAGER" "platforms;android-34" "build-tools;34.0.0"
+          # AGP 9 requires Build Tools 36.0.0 as its minimum, and is built for
+          # compileSdk 36, so the old 34/34 pair cannot satisfy it.
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - run: python -m pip install --upgrade pip pillow
       - name: Generate the launcher icons
         run: |
@@ -691,7 +695,7 @@ jobs:
         run: |
           set -uo pipefail
           # A BRAND-NEW REPO HAS NO PAGES SITE. `configure-pages` then dies with
-          #   ##[error]Get Pages site failed ... Error: Not Found
+          #   ##[error]Get Pages site failed ... Error: Not found
           # and the whole pipeline goes red on a repo that is perfectly fine - the
           # deploy was simply never switched on. The pipeline should be able to
           # finish on a repo it has just been given, so turn it on here.
