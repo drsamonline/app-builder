@@ -328,7 +328,16 @@ jobs:
         # its own sha. This is that record, made where the write happens - before the
         # commit, so MANIFEST.json lands in the same commit as the files it describes.
         run: |
-          python3 .tools/tools/manifest.py record VERSION CHANGELOG.md \
+          # `--force` because VERSION is recorded as class `agent` in the apps this
+          # job runs in, and `record` refuses a non-`generated` class without it.
+          # The refusal is right in general - it is what stops a tool quietly
+          # taking over a human's file - but here the job IS the declared writer of
+          # VERSION, so the class is not being changed, only the blob re-recorded.
+          # Without this the step failed on every app whose VERSION is class `agent`
+          # (open-materia-medica, run 46583813532, 2026-12-01): the changelog was
+          # consumed and then the job died before it could commit it, so the release
+          # was lost while the version bump sat uncommitted.
+          python3 .tools/tools/manifest.py record VERSION CHANGELOG.md --force \
             --producer "app-builder/.github/workflows/build.yml version job"
 
       - name: Commit the version and the changelog
