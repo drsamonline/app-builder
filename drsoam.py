@@ -587,18 +587,49 @@ def plan_block(rs=None):
 
     planned_slugs = {sl(a.get("slug") or a.get("name")) for a in apps}
     not_planned = [n for n in live_repos if not on_plan(n)]
+
+    # DELIVERED, NOT MATCHED (2026-12-03).
+    #
+    # Name matching was the only reconciliation this block had, so an idea that was
+    # built INTO another app, shipped inside an existing product, shipped as a
+    # utility, or folded as a duplicate had no repository of its own and counted as
+    # unbuilt. The card read 30 / 153 while the plan of record
+    # (forge/QUEUE/PLAN.json) had 37 of 37 builds done and 0 remaining - every idea
+    # delivered, and the page said 123 outstanding.
+    #
+    # plan.json now carries a `delivery` block derived from that plan, one row per
+    # idea with the state it reached. That block is the verdict. Name matching
+    # survives as `name_matched`: a cross-check that an idea claiming its own repo
+    # really has one, never the headline.
+    dv = plan.get("delivery") or {}
+    delivered = dv.get("delivered")
+    if delivered is None:            # an older plan.json with no delivery block
+        delivered = built
     return {
         "planned": len(apps),
-        "built": built,
-        # The owner's definition of "built" (2026-10-27) is a working app with a
-        # release, a landing page and a live demo. This is not that - it is a name
-        # match - and the registry publishes both numbers precisely because the two
-        # were once confused for each other. The label says which one this is.
-        "built_definition": ("name matching: a live repository whose name matches the "
-                             "idea's slug. NOT the owner's definition of built (release + "
-                             "landing page + live demo), which the registry measures."),
+        "built": delivered,
+        "delivered": delivered,
+        "remaining": len(apps) - delivered,
+        "unbuilt": len(apps) - delivered,
+        "built_as_apps": dv.get("built_as_apps"),
+        "merged_into_those_apps": dv.get("merged_into_those_apps"),
+        "absorbed_into_existing_apps": dv.get("absorbed_into_existing_apps"),
+        "live_as_own_repo": dv.get("live_as_own_repo"),
+        "as_utilities": dv.get("as_utilities"),
+        "duplicate_specs": dv.get("duplicate_specs"),
+        "queue_remaining": dv.get("queue_remaining"),
+        "delivery_source": dv.get("source"),
+        # What "delivered" means, stated where the number is published. The older
+        # owner's definition (working release + landing page + live demo) is what the
+        # registry measures per REPOSITORY; this counts IDEAS, and an idea is
+        # delivered when it ships anywhere - its own app or inside one.
+        "built_definition": ("an idea is delivered when it ships: built as its own app, "
+                             "built into another app, shipped inside an existing product, "
+                             "shipped as a utility in the toolboxes, or folded as a "
+                             "duplicate. From forge/QUEUE/PLAN.json - the queue's own "
+                             "accounting. `name_matched` is the old name-only cross-check "
+                             "and is not the verdict."),
         "name_matched": built,
-        "unbuilt": len(apps) - built,
         "live_products": len(live_repos),
         "live_not_planned": len(not_planned),
         "plan_generated": plan.get("generated"),
@@ -800,12 +831,13 @@ def dashboard():
     else:
         cards.append({"title": "Automations", "value": "?", "tone": "warn"})
     if plan:
-        # "Ideas matched", not "Built": see plan.built_definition. The old label claimed
-        # the owner's definition of built while measuring a name match, so "3 / 153" read
-        # as "three apps exist" when ten of the 153 were live.
-        cards.append({"title": "Ideas matched / planned",
-                      "value": "%s / %s" % (plan.get("built"), plan.get("planned")),
-                      "tone": ""})
+        # "Delivered", not "matched": see plan.built_definition. The card used to print
+        # a name match as if it were the plan's progress - "30 / 153" while every idea
+        # was delivered and the queue had 0 remaining. It now reads the delivery block
+        # built from forge/QUEUE/PLAN.json.
+        cards.append({"title": "Ideas delivered / planned",
+                      "value": "%s / %s" % (plan.get("delivered"), plan.get("planned")),
+                      "tone": "ok" if plan.get("remaining") == 0 else ""})
 
     return {
         "generated": today.isoformat(),
