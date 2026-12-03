@@ -1388,6 +1388,55 @@ def cron_text(cron):
     return cron
 
 
+def _get_file(url):
+    """A JSON file from the contents API, whatever its size.
+
+    The contents API inlines a file in the JSON envelope only up to 1 MB. Past that
+    it answers with the envelope and NONE of the file:
+
+        {"name": "inventory.json", "size": 1129493,
+         "content": "", "encoding": "none", "download_url": "..."}
+
+    Decoded that is an empty string, so `json.loads` raised, and the console
+    reported the estate's whole schedule as UNKNOWN on a file that was right there
+    and readable. The size was never a permission problem; it was a transport one.
+
+    So: inline when it is inline, and otherwise ask for the same file's raw bytes
+    (Accept: application/vnd.github.raw keeps the token, so a private file works
+    too), falling back to the envelope's download_url. Memoised under the raw key so
+    a run fetches it once.
+    """
+    blob = _get(url)
+    enc = (blob.get("encoding") or "").lower() if isinstance(blob, dict) else ""
+    if enc != "none" and isinstance(blob, dict) and blob.get("content"):
+        return json.loads(base64.b64decode("".join(blob["content"].split())).decode("utf-8"))
+
+    key = url + "#raw"
+    if key in _CACHE:
+        return _CACHE[key]
+    candidates = [url]
+    dl = blob.get("download_url") if isinstance(blob, dict) else None
+    if dl and dl != url:
+        candidates.append(dl)
+    last = None
+    for u in candidates:
+        req = urllib.request.Request(u, headers={"Accept": "application/vnd.github.raw",
+                                                 "User-Agent": "drsoam"})
+        tok = _token()
+        if tok:
+            req.add_header("Authorization", "Bearer " + tok)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.load(r)
+        except Exception as e:
+            last = "%s: %s" % (type(e).__name__, e)
+            continue
+        _CACHE[key] = data
+        return data
+    FAILED[key] = last or "the file was not inlined and no raw form answered"
+    raise FetchError(FAILED[key])
+
+
 def fleet_schedules():
     """Every workflow in the fleet that carries a schedule, from the control panel.
 
@@ -1397,9 +1446,7 @@ def fleet_schedules():
     global AUTOMATION_SOURCE, AUTOMATION_NOTE
     url = INVENTORY_URL % OWNER
     try:
-        blob = _get(url)
-        raw = base64.b64decode("".join((blob.get("content") or "").split()))
-        inv = json.loads(raw.decode("utf-8"))
+        inv = _get_file(url)
     except Exception as e:
         AUTOMATION_NOTE = ("The control panel's fleet inventory could not be read (%s), so "
                            "the scheduled-workflow list is UNKNOWN this run - not empty." % e)
