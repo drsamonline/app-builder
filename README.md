@@ -1,5 +1,10 @@
 # app-builder
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="app-builder — A shared build kit that compiles a static web app into a single-file portable Windows EXE and an Android WebView APK." width="100%">
+</p>
+<!-- visual:end -->
 
 ![Screenshot](docs/shot.png)
 **A shared build kit that turns a static web app into two offline deliverables: a portable Windows EXE and an Android APK.**
@@ -12,7 +17,6 @@
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-2e7d32?style=flat-square)](LICENSE)
 
 **Landing page:** <https://drsamonline.github.io/app-builder/> &nbsp;·&nbsp; **All projects:** <https://drsamonline.github.io/>
-
 
 A small, reusable kit that turns a **static web app** into two double-clickable,
 offline deliverables:
