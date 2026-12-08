@@ -745,7 +745,7 @@ jobs:
           # One pin now moves both: bump the caller, and the kit moves with it.
           ref: "${{ github.job_workflow_sha || 'main' }}"
           path: builder
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1   # was @v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # was @v7
         with: { node-version: '20' }
       - run: npm i --no-save puppeteer
       - name: Capture it, and put it in the README

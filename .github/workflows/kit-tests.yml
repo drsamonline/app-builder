@@ -63,7 +63,7 @@ jobs:
         with:
           fetch-depth: 1
           repository: drsamonline/${{ matrix.kit }}
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1   # was @v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # was @v7
         with:
           node-version: "20"
       # A KIT WITH A DEPENDENCY COULD NEVER PASS. ui-kit's test needs jsdom, and this job ran
