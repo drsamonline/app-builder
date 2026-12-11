@@ -187,11 +187,40 @@ store/key password `android`, CN=Android Debug, validity ~10000 days).
 
 ---
 
+## Verifying a download
+
+Every artefact we publish is signed with [minisign](https://jedisct1.github.io/minisign/) and
+shipped with a `.minisig` beside it, a `SHA256SUMS` file and a `RELEASE-MANIFEST.json`.
+
+This is **not** Authenticode. It does not remove the SmartScreen warning. It answers the
+smaller question you actually ask before running a stranger's binary: did this file arrive
+intact, and did it come from the holder of the published key?
+
+```sh
+minisign -V -p release.pub -m All4ONE-portable.exe
+# Signature and comment signature verified
+```
+
+Signing happens in the build, and it verifies its own output: an artefact whose signature
+does not verify fails the build, so a broken `.minisig` can never be published.
+
+```sh
+MINISIGN_SECRET_KEY=release.sec MINISIGN_PUBLIC_KEY=release.pub \
+  python tools/sign_release.py dist/*.exe dist/*.apk
+```
+
+The secret key is read from the environment or `--key`; the script prints its **path** and
+never its contents, because a build log on a public repository is a public artefact.
+
+---
+
 ## Caveats
 
 * The APK is **debug-signed** (see above) — fine for sideloading, not for Play.
-* The EXE is unsigned, so Windows SmartScreen may warn on first run
-  ("More info" → "Run anyway"). Code-signing is out of scope for this kit.
+* The EXE is not Authenticode-signed, so Windows SmartScreen may warn on first run
+  ("More info" → "Run anyway"). Authenticode needs a paid certificate and stays out of
+  scope. What is in scope: every released artefact is minisign-signed and verifiable —
+  see [Verifying a download](#verifying-a-download).
 * Each run costs ~2 GitHub-hosted runner-minutes (Windows + Linux). A cold
   Android build is the slower half (SDK + Gradle download).
 
