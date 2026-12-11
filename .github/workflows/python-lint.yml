@@ -1,0 +1,90 @@
+# python-lint — ruff, and proof that it bites.
+#
+# WHY. Nothing linted the Python in this repository. This is the same gap lint.yml closed for
+# shell and workflow YAML, one language over.
+#
+# WHY A RATCHET. 163 findings existed before this workflow did. Fixing them all in one
+# commit is a review nobody can do, so the gate compares against `.ruff-baseline` and fails only
+# when the count GROWS. Fix something, lower the baseline. Never raise it to get green.
+#
+# WHY A SELF-TEST. A checker nobody has proven to bite is a checker that passes forever: the
+# job plants a file with two unused imports and an unused local and asserts ruff rejects it,
+# before it looks at the real tree.
+
+name: python-lint
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ "**/*.py", "ruff.toml", ".ruff-baseline", ".github/workflows/python-lint.yml" ]
+  pull_request:
+    paths: [ "**/*.py", "ruff.toml", ".ruff-baseline", ".github/workflows/python-lint.yml" ]
+  schedule:
+    - cron: "40 6 * * 2"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: python-lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff (pinned)
+        run: |
+          python -m pip install --quiet --disable-pip-version-check "ruff==0.17.7"
+          ruff --version
+
+      - name: Self-test — prove the linter reports
+        run: |
+          set -eu
+          d="$(mktemp -d)"
+          printf 'import os\nimport sys\n\n\ndef f(a):\n    b = 1\n    return a\n' > "$d/planted.py"
+          if ruff check "$d" --config ruff.toml --no-cache > "$d/out.txt" 2>&1; then
+            echo "::error::ruff reported nothing on a file with two unused imports and an unused local."
+            cat "$d/out.txt"
+            exit 1
+          fi
+          echo "self-test ok"
+
+      - name: Measure and ratchet
+        run: |
+          set -eu
+          set +e
+          ruff check . --config ruff.toml --statistics --no-cache > stats.txt 2>&1
+          set -e
+          total="$(grep -oE 'Found [0-9]+ error' stats.txt | grep -oE '[0-9]+' | head -1)"
+          if [ -z "${total:-}" ]; then
+            if grep -q "All checks passed" stats.txt; then
+              total=0
+            else
+              echo "::error::could not read a finding count"; cat stats.txt; exit 1
+            fi
+          fi
+          baseline="$(grep -vE '^[[:space:]]*(#|$)' .ruff-baseline | head -1 | tr -dc '0-9')"
+          echo "baseline $baseline · this run $total"
+          {
+            echo "## Python lint (ruff 0.17.7)"
+            echo ""
+            echo "| | findings |"
+            echo "|---|---|"
+            echo "| baseline | $baseline |"
+            echo "| this run | $total |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$total" -gt "$baseline" ]; then
+            echo "::error::ruff findings grew from $baseline to $total"
+            head -20 stats.txt >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$total" -lt "$baseline" ]; then
+            echo "::notice::$total is below the $baseline baseline — lower .ruff-baseline to $total"
+          fi

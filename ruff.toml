@@ -1,0 +1,29 @@
+# ruff.toml — the Python half of this repository's lint gate.
+#
+# WHY THIS FILE EXISTS. Nothing linted the Python in this repository. The rule set is the one
+# that finds DEFECTS rather than taste:
+#
+#   E4, E7, E9  import and runtime errors — a file that cannot import, a bare except
+#   F           pyflakes: unused imports, undefined names, f-strings that do nothing
+#   I           import order, so diffs stop moving for no reason
+#   UP          syntax that is dead weight on a supported Python (pyupgrade)
+#   B           bugbear: mutable defaults, except-pass, loop variables captured late
+#
+# Formatting (`ruff format`) is NOT enforced: a formatter pass rewrites every file it touches,
+# and a 50-file reformat buried in a lint commit is unreviewable. That is a separate change.
+#
+# THE GATE IS A RATCHET, NOT A CLEAN SLATE. 163 findings existed when this file was added,
+# and a gate that starts red is a gate that gets disabled in a week. `.ruff-baseline` holds the
+# count; the workflow fails only when the count GROWS. Lower the baseline when you fix
+# something; never raise it to get green.
+
+target-version = "py311"
+line-length = 100
+
+exclude = [
+  ".git", ".venv", "venv", "node_modules", "dist", "build", "site-packages",
+  "__pycache__", ".mypy_cache", ".pytest_cache",
+]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
