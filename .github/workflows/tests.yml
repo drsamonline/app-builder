@@ -31,9 +31,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # was @v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # was @v7
         with: { python-version: '3.12' }
-      - run: python -m pip install --upgrade pip pillow
-      - name: Run the tests
-        run: python3 -m unittest discover -s tests -v
+      # pytest is not optional here: tests/test_sign_release.py is a pytest module, and
+      # unittest's discovery IMPORTS every test_*.py before it decides what to run, so a
+      # missing pytest made the whole job die with ModuleNotFoundError while the kit's
+      # python was fine. pytest runs the unittest cases too, so one runner covers both.
+      - run: python -m pip install --upgrade pip pillow pytest
+      - name: Run the tests (pytest, which also collects the unittest cases)
+        run: python3 -m pytest tests -q
+      - name: Run the unittest cases as the kit's own README describes
+        run: python3 -m unittest discover -s tests
 
   # The kit's tests check its python. Nothing checked its OUTPUT — and the
   # adaptive-icon step exited 1 before Gradle ever ran while every test here
