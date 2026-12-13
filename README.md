@@ -2,7 +2,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="app-builder — A shared build kit that compiles a static web app into a single-file portable Windows EXE and an Android WebView APK." width="100%">
+  <img src="assets/readme/card.svg" alt="app-builder: A shared build kit that compiles a static web app into a single-file portable Windows EXE and an Android WebView APK." width="100%">
 </p>
 <!-- visual:end -->
 
