@@ -184,7 +184,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       # Gradle 9 needs AGP 9: Gradle 9 removed the APIs AGP 8.x uses (AGP 8.x is
       # only supported on Gradle 8.x) and AGP 9.5 needs Gradle 9.6.0 or newer.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c   # was @v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # was @v6
         with: { gradle-version: '9.9.2' }
       - run: |
           SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
@@ -745,7 +745,7 @@ jobs:
           # One pin now moves both: bump the caller, and the kit moves with it.
           ref: "${{ github.job_workflow_sha || 'main' }}"
           path: builder
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1   # was @v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # was @v7
         with: { node-version: '20' }
       - run: npm i --no-save puppeteer
       - name: Capture it, and put it in the README
