@@ -184,7 +184,7 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       # Gradle 9 needs AGP 9: Gradle 9 removed the APIs AGP 8.x uses (AGP 8.x is
       # only supported on Gradle 8.x) and AGP 9.5 needs Gradle 9.6.0 or newer.
-      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c   # was @v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb   # was @v6
         with: { gradle-version: '9.9.2' }
       - run: |
           SDKMANAGER="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
@@ -717,7 +717,7 @@ jobs:
             echo "::warning title=Pages not enabled::could not enable Pages from here. Set Settings > Pages > Source = GitHub Actions, and this deploy will go through."
           fi
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d   # was @v6
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9   # was @v5
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf   # was @v5
         with: { path: "${{ inputs.deploy_path }}" }
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346   # was @v5
