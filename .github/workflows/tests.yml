@@ -85,3 +85,24 @@ jobs:
             echo "::error::the binary grew past the budget — check the --exclude-module list in exe/build.py"
             exit 1
           fi
+
+  # The five checks, run where the code changes. A check run by a sweep is a check that runs once.
+  # Self-contained: its own checkout and Python, so it cannot disturb the test job above.
+  gate-kit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install pytest, which the suite needs and nothing else
+        run: python3 -m pip install --quiet pytest
+      - name: The five checks, pinned to gate-kit's canonical commit
+        run: |
+          git clone --quiet https://github.com/drsamonline/gate-kit /tmp/gate-kit
+          git -C /tmp/gate-kit checkout --quiet 67be0cae27e2a9bfcc18ffc3583103eb1673131e
+          node /tmp/gate-kit/gate-kit.js links meta claims docs assets
