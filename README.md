@@ -253,3 +253,7 @@ PolyForm Noncommercial 1.0.0. (c) 2026 Dr Sohil Momin. Part of the Forge system 
 ```
 49 passed, 0 failed
 ```
+
+**48 passed, 1 skipped** without `cairosvg` — one test in `tests/test_adaptive_icon_svg.py` skips
+itself when that package is absent. The CI gate-kit job installs `pytest` and `pillow`; the sandbox that
+recorded 49 had cairosvg as well.

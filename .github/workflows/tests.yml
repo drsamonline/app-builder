@@ -99,8 +99,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Install pytest, which the suite needs and nothing else
-        run: python3 -m pip install --quiet pytest
+      # pillow is what the image tests import; the `unit` job above installs it too.
+      - name: Install pytest and pillow, which the suite needs
+        run: python3 -m pip install --quiet pytest pillow
       - name: The five checks, pinned to gate-kit's canonical commit
         run: |
           git clone --quiet https://github.com/drsamonline/gate-kit /tmp/gate-kit
