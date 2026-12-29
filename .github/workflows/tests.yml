@@ -31,9 +31,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # was @v7
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0   # was @v7
         with: { python-version: '3.12' }
-      - run: python -m pip install --upgrade pip pillow
+      - run: python -m pip install --upgrade pip pillow pytest
       - name: Run the tests
         run: python3 -m unittest discover -s tests -v
+      # tests/test_sign_release.py is a pytest module (one fixture). unittest
+      # discover imports it and finds no TestCase, so its 6 signing tests ran
+      # nowhere: the module only failed loudly when pytest was missing. Run it
+      # with the runner it was written for, so the assertions actually happen.
+      - name: Run the pytest module unittest cannot collect
+        run: python3 -m pytest tests/test_sign_release.py -q
 
   # The kit's tests check its python. Nothing checked its OUTPUT — and the
   # adaptive-icon step exited 1 before Gradle ever ran while every test here
